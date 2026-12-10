@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101820">
   <meta name="description" content="RAIMEI WORLD P0 runtime test. No account or Firebase connection.">
-  <title>RAIMEI WORLD | P0 Test v0.3</title>
+  <title>RAIMEI WORLD | P0 Test v0.4</title>
   <style>
 :root {
   color-scheme: dark;
@@ -160,59 +160,95 @@ button { font: inherit; }
   .touch-controls {
     position: absolute;
     z-index: 6;
-    inset: auto 14px 22px 14px;
+    inset: auto 16px 18px 16px;
     display: flex;
-    align-items: end;
+    align-items: flex-end;
     justify-content: space-between;
     pointer-events: none;
   }
 
-  .dpad {
+  .joystick {
     width: 144px;
-    height: 136px;
-    display: grid;
-    grid-template-columns: repeat(3, 44px);
-    grid-template-rows: repeat(3, 40px);
-    gap: 4px;
-    pointer-events: auto;
-  }
-
-  .direction, .inspect {
+    height: 144px;
     display: grid;
     place-items: center;
-    border: 1px solid rgba(112, 214, 194, 0.6);
-    border-radius: 12px;
-    background: rgba(17, 39, 46, 0.88);
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .joystick-base {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(112, 214, 194, 0.56);
+    border-radius: 50%;
+    background: rgba(17, 39, 46, 0.58);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  .joystick.is-active .joystick-base {
+    border-color: rgba(112, 214, 194, 0.95);
+    background: rgba(17, 39, 46, 0.76);
+  }
+
+  .joystick-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    border: 2px solid #c6fff2;
+    border-radius: 50%;
+    background: rgba(67, 166, 151, 0.94);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .inspect {
+    width: 88px;
+    height: 88px;
+    margin: 0 2px 8px 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(112, 214, 194, 0.72);
+    border-radius: 50%;
+    background: rgba(17, 39, 46, 0.9);
     color: #eafff9;
+    font-size: 14px;
     font-weight: 800;
     box-shadow: 0 4px 14px rgba(0,0,0,.28);
+    pointer-events: auto;
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .direction { width: 44px; height: 40px; font-size: 15px; }
-  .direction:active, .inspect:active { background: #285c5c; }
-  .up { grid-column: 2; grid-row: 1; }
-  .left { grid-column: 1; grid-row: 2; }
-  .right { grid-column: 3; grid-row: 2; }
-  .down { grid-column: 2; grid-row: 3; }
 
-  .inspect {
-    width: 78px;
-    height: 64px;
-    margin: 0 2px 5px 0;
-    border-radius: 50%;
-    font-size: 13px;
-    pointer-events: auto;
-  }
-
+  .inspect:active { background: #285c5c; }
   .desktop-help { display: none; }
   .bottom-note { padding: 8px 10px; }
   .offline-note { font-size: 9px; }
   .toast { bottom: 174px; }
 }
 
-@media (min-width: 761px) and (pointer: fine) {
-  .mobile-help { display: none; }
+@media (max-width: 380px) {
+  .joystick { width: 128px; height: 128px; }
+  .joystick-base { width: 108px; height: 108px; }
+  .joystick-knob { width: 48px; height: 48px; }
+  .inspect { width: 78px; height: 78px; }
+}
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .touch-controls { inset: auto 12px 10px 12px; }
+  .joystick { width: 116px; height: 116px; }
+  .joystick-base { width: 96px; height: 96px; }
+  .joystick-knob { width: 42px; height: 42px; }
+  .inspect { width: 72px; height: 72px; margin-bottom: 4px; }
+  .toast { bottom: 132px; }
 }
 
 </style>
@@ -222,7 +258,7 @@ button { font: inherit; }
     <header class="topbar">
       <div class="brand">
         <span class="eyebrow">RAIMEI WORLD</span>
-        <strong>P0 実行環境テスト v0.3</strong>
+        <strong>P0 実行環境テスト v0.4</strong>
       </div>
       <div class="runtime" id="runtime" role="status" aria-live="polite">WebGLを確認中…</div>
     </header>
@@ -235,19 +271,17 @@ button { font: inherit; }
       </div>
       <div id="toast" class="toast" role="status" aria-live="polite">移動して壁との衝突を確認してください。</div>
       <div class="touch-controls" id="touch-controls" aria-label="移動操作">
-        <div class="dpad" aria-label="方向ボタン">
-          <button class="direction up" data-direction="up" aria-label="上へ">▲</button>
-          <button class="direction left" data-direction="left" aria-label="左へ">◀</button>
-          <button class="direction right" data-direction="right" aria-label="右へ">▶</button>
-          <button class="direction down" data-direction="down" aria-label="下へ">▼</button>
+        <div id="joystick" class="joystick" role="group" aria-label="移動スティック">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
         </div>
-        <button id="inspect" class="inspect">調べる</button>
+        <button id="inspect" class="inspect" type="button">調べる</button>
       </div>
     </main>
 
     <footer class="bottom-note">
-      <span class="desktop-help">PC: WASD / 矢印キーで移動、Eで調べる</span>
-      <span class="mobile-help">画面下の方向ボタンで移動、「調べる」で操作テスト</span>
+      <span class="mobile-help">左スティックで移動、「調べる」で操作テスト</span>
       <span class="offline-note">Firebase未接続・仮データのみ</span>
     </footer>
 
@@ -307,8 +341,11 @@ function startRaimeiP0() {
   const errorDetailEl = document.getElementById('error-detail');
   const inspectButton = document.getElementById('inspect');
 
-  const heldDirections = new Set();
-  const activeDirectionPointers = new Map();
+  const joystickEl = document.getElementById('joystick');
+  const joystickBaseEl = document.getElementById('joystick-base');
+  const joystickKnobEl = document.getElementById('joystick-knob');
+  let activeJoystickPointerId = null;
+  const joystickInput = { x: 0, y: 0, magnitude: 0 };
   let activeScene = null;
   let toastTimer = null;
 
@@ -316,7 +353,7 @@ function startRaimeiP0() {
     toastEl.textContent = message;
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
-      toastEl.textContent = '移動して壁との衝突を確認してください。';
+      toastEl.textContent = '左スティックで移動し、壁との衝突を確認してください。';
     }, 2400);
   }
 
@@ -350,69 +387,67 @@ function startRaimeiP0() {
     return;
   }
 
-  const TILE = 24;
+  const TILE = 32;
+  const WORLD_WIDTH = 1600;
+  const WORLD_HEIGHT = 1200;
+  const PLAYER_HALF = 8;
+  const JOYSTICK_DEAD_ZONE = 0.16;
 
   class P0Scene extends Phaser.Scene {
     constructor() {
       super({ key: 'P0Scene' });
       this.walls = [];
-      this.directionKeys = null;
       this.player = null;
       this.playerShadow = null;
       this.grid = null;
       this.wallGraphics = null;
       this.lastPositionText = '';
-      this.lastViewportWidth = 0;
-      this.lastViewportHeight = 0;
-      this.speed = 150;
+      this.speed = 180;
     }
 
     create() {
       this.grid = this.add.graphics().setDepth(0);
       this.wallGraphics = this.add.graphics().setDepth(2);
       this.playerShadow = this.add.rectangle(0, 0, 18, 18, 0x071217, 0.55).setDepth(3);
-      this.player = this.add.rectangle(0, 0, 14, 14, 0x70d6c2, 1).setDepth(4);
+      this.player = this.add.rectangle(
+        WORLD_WIDTH / 2,
+        WORLD_HEIGHT / 2,
+        14,
+        14,
+        0x70d6c2,
+        1
+      ).setDepth(4);
       this.player.setStrokeStyle(2, 0xeafff9, 1);
 
-      this.directionKeys = this.input.keyboard
-        ? this.input.keyboard.addKeys({
-            up: 'W', left: 'A', down: 'S', right: 'D',
-            up2: 'UP', left2: 'LEFT', down2: 'DOWN', right2: 'RIGHT',
-            inspect: 'E'
-          })
-        : null;
+      // World objects are created once in fixed map coordinates.
+      // Resizing the phone changes only the camera viewport, never the map layout.
+      this.drawWorld();
 
-      this.scale.on('resize', (gameSize) => {
-        const nextWidth = gameSize.width;
-        const nextHeight = gameSize.height;
+      const camera = this.cameras.main;
+      camera.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+      camera.startFollow(this.player, true, 1, 1);
 
-        // Keep the player's relative position when the phone rotates.
-        if (this.player && this.lastViewportWidth > 0 && this.lastViewportHeight > 0) {
-          const relativeX = this.player.x / this.lastViewportWidth;
-          const relativeY = this.player.y / this.lastViewportHeight;
-          this.player.setPosition(relativeX * nextWidth, relativeY * nextHeight);
-        }
-
-        this.redrawWorld(nextWidth, nextHeight);
+      this.scale.on('resize', () => {
+        // Scale Manager resizes the viewport. World coordinates remain unchanged.
+        this.updateHud(this.scale.width, this.scale.height);
       });
 
-      this.redrawWorld(this.scale.width, this.scale.height);
+      this.syncPlayerShadow();
+      this.updateHud(this.scale.width, this.scale.height);
       activeScene = this;
       runtimeEl.textContent = `Phaser 4.2.1 / ${webgl.version}`;
       runtimeEl.classList.remove('error');
-      setToast('WebGL描画OK。移動・壁衝突・画面復帰を試してください。');
+      setToast('固定マップ・カメラ追従OK。スティック操作を試してください。');
     }
 
-    redrawWorld(width, height) {
-      const w = Math.max(160, width);
-      const h = Math.max(160, height);
+    drawWorld() {
       this.grid.clear();
       this.grid.fillStyle(0x20343b, 1);
-      this.grid.fillRect(0, 0, w, h);
+      this.grid.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-      // A subtle alternating tile floor to verify pixel-grid rendering.
-      for (let y = 0, row = 0; y < h + TILE; y += TILE, row++) {
-        for (let x = 0, col = 0; x < w + TILE; x += TILE, col++) {
+      // The floor grid is a static world layer, not regenerated for each viewport.
+      for (let y = 0, row = 0; y < WORLD_HEIGHT; y += TILE, row++) {
+        for (let x = 0, col = 0; x < WORLD_WIDTH; x += TILE, col++) {
           const shade = ((row + col) % 2 === 0) ? 0x294149 : 0x263d45;
           this.grid.fillStyle(shade, 1);
           this.grid.fillRect(x, y, TILE, TILE);
@@ -421,33 +456,11 @@ function startRaimeiP0() {
         }
       }
 
-      // Keep obstacle proportions stable. Their positions adapt to the viewport,
-      // but width and height are expressed in the same square tile units.
-      const wallHeight = TILE * 2;
-      const wallWidthA = TILE * 5;
-      const wallWidthB = TILE * 6;
-      const placeWithin = (ratio, total, extent) =>
-        Phaser.Math.Clamp(total * ratio, 8, Math.max(8, total - extent - 8));
-
+      // These positions are map coordinates and must never depend on screen width or height.
       this.walls = [
-        {
-          x: placeWithin(0.10, w, wallWidthA),
-          y: placeWithin(0.26, h, wallHeight),
-          width: wallWidthA,
-          height: wallHeight
-        },
-        {
-          x: placeWithin(0.67, w, wallWidthA),
-          y: placeWithin(0.34, h, wallHeight),
-          width: wallWidthA,
-          height: wallHeight
-        },
-        {
-          x: placeWithin(0.34, w, wallWidthB),
-          y: placeWithin(0.76, h, wallHeight),
-          width: wallWidthB,
-          height: wallHeight
-        }
+        { x: 520, y: 420, width: 210, height: 64 },
+        { x: 930, y: 510, width: 220, height: 64 },
+        { x: 650, y: 730, width: 300, height: 64 }
       ];
 
       this.wallGraphics.clear();
@@ -458,20 +471,22 @@ function startRaimeiP0() {
         this.wallGraphics.strokeRoundedRect(wall.x, wall.y, wall.width, wall.height, 3);
       }
 
-      if (!this.player.x && !this.player.y) {
-        this.player.setPosition(w * 0.5, h * 0.5);
-      }
-      this.clampPlayer(w, h);
-      this.syncPlayerShadow();
-      this.lastViewportWidth = w;
-      this.lastViewportHeight = h;
-      this.updateHud(w, h);
+      // Fixed map boundary for the collision test.
+      this.wallGraphics.lineStyle(4, 0x52757d, 0.9);
+      this.wallGraphics.strokeRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     }
 
-    clampPlayer(width = this.scale.width, height = this.scale.height) {
-      const half = 8;
-      this.player.x = Phaser.Math.Clamp(this.player.x, half + 2, width - half - 2);
-      this.player.y = Phaser.Math.Clamp(this.player.y, half + 2, height - half - 2);
+    clampPlayer(width = WORLD_WIDTH, height = WORLD_HEIGHT) {
+      this.player.x = Phaser.Math.Clamp(
+        this.player.x,
+        PLAYER_HALF + 2,
+        width - PLAYER_HALF - 2
+      );
+      this.player.y = Phaser.Math.Clamp(
+        this.player.y,
+        PLAYER_HALF + 2,
+        height - PLAYER_HALF - 2
+      );
     }
 
     syncPlayerShadow() {
@@ -479,18 +494,29 @@ function startRaimeiP0() {
     }
 
     isBlocked(x, y) {
-      const half = 7;
-      if (x - half < 2 || y - half < 2 || x + half > this.scale.width - 2 || y + half > this.scale.height - 2) {
+      if (
+        x - PLAYER_HALF < 2 ||
+        y - PLAYER_HALF < 2 ||
+        x + PLAYER_HALF > WORLD_WIDTH - 2 ||
+        y + PLAYER_HALF > WORLD_HEIGHT - 2
+      ) {
         return true;
       }
+
       return this.walls.some((wall) =>
-        x + half > wall.x && x - half < wall.x + wall.width
-        && y + half > wall.y && y - half < wall.y + wall.height
+        x + PLAYER_HALF > wall.x &&
+        x - PLAYER_HALF < wall.x + wall.width &&
+        y + PLAYER_HALF > wall.y &&
+        y - PLAYER_HALF < wall.y + wall.height
       );
     }
 
     updateHud(width, height) {
-      viewportEl.textContent = `画面 ${Math.round(width)} × ${Math.round(height)} / ${window.innerWidth < window.innerHeight ? '縦' : '横'}`;
+      viewportEl.textContent =
+        `画面 ${Math.round(width)} × ${Math.round(height)} / ${window.innerWidth < window.innerHeight ? '縦' : '横'}`;
+
+      // The displayed coordinates are world coordinates. They should stay stable
+      // when orientation changes unless the player actually moves.
       const position = `位置: ${Math.round(this.player.x)}, ${Math.round(this.player.y)}`;
       if (position !== this.lastPositionText) {
         positionEl.textContent = position;
@@ -500,34 +526,33 @@ function startRaimeiP0() {
 
     update(_time, delta) {
       if (!this.player) return;
-      const keys = this.directionKeys;
+
+      const magnitude = joystickInput.magnitude;
       let dx = 0;
       let dy = 0;
 
-      if (keys) {
-        if (keys.left.isDown || keys.left2.isDown) dx -= 1;
-        if (keys.right.isDown || keys.right2.isDown) dx += 1;
-        if (keys.up.isDown || keys.up2.isDown) dy -= 1;
-        if (keys.down.isDown || keys.down2.isDown) dy += 1;
-        if (Phaser.Input.Keyboard.JustDown(keys.inspect)) window.dispatchEvent(new Event('raimei-p0-inspect'));
+      if (magnitude > JOYSTICK_DEAD_ZONE) {
+        const strength = Phaser.Math.Clamp(
+          (magnitude - JOYSTICK_DEAD_ZONE) / (1 - JOYSTICK_DEAD_ZONE),
+          0,
+          1
+        );
+        dx = (joystickInput.x / magnitude) * strength;
+        dy = (joystickInput.y / magnitude) * strength;
       }
 
-      if (heldDirections.has('left')) dx -= 1;
-      if (heldDirections.has('right')) dx += 1;
-      if (heldDirections.has('up')) dy -= 1;
-      if (heldDirections.has('down')) dy += 1;
-
-      if (dx !== 0 && dy !== 0) {
-        const length = Math.sqrt(dx * dx + dy * dy);
-        dx /= length;
-        dy /= length;
+      // Normalize the input vector so diagonal movement is not faster.
+      const vectorLength = Math.hypot(dx, dy);
+      if (vectorLength > 1) {
+        dx /= vectorLength;
+        dy /= vectorLength;
       }
 
       const step = this.speed * Math.min(delta, 50) / 1000;
       const nextX = this.player.x + dx * step;
       const nextY = this.player.y + dy * step;
 
-      // Resolve each axis independently so the player can slide along walls.
+      // Resolve each axis separately, allowing the player to slide along walls.
       if (!this.isBlocked(nextX, this.player.y)) this.player.x = nextX;
       if (!this.isBlocked(this.player.x, nextY)) this.player.y = nextY;
 
@@ -588,51 +613,95 @@ function startRaimeiP0() {
     showFatal(error instanceof Error ? error.stack || error.message : String(error));
   }
 
-  function refreshHeldDirections() {
-    heldDirections.clear();
-    for (const direction of activeDirectionPointers.values()) heldDirections.add(direction);
+  function resetJoystick() {
+    activeJoystickPointerId = null;
+    joystickInput.x = 0;
+    joystickInput.y = 0;
+    joystickInput.magnitude = 0;
+    joystickKnobEl.style.transform = 'translate(-50%, -50%)';
+    joystickEl.classList.remove('is-active');
   }
 
-  function releaseAllDirections() {
-    activeDirectionPointers.clear();
-    heldDirections.clear();
+  function updateJoystickFromPointer(event) {
+    const rect = joystickBaseEl.getBoundingClientRect();
+    const knobRect = joystickKnobEl.getBoundingClientRect();
+    const maxRadius = Math.max(
+      1,
+      Math.min(rect.width, rect.height) / 2 - knobRect.width / 2 - 4
+    );
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    let offsetX = event.clientX - centerX;
+    let offsetY = event.clientY - centerY;
+    const distance = Math.hypot(offsetX, offsetY);
+
+    if (distance > maxRadius) {
+      const clampRatio = maxRadius / distance;
+      offsetX *= clampRatio;
+      offsetY *= clampRatio;
+    }
+
+    joystickInput.x = offsetX / maxRadius;
+    joystickInput.y = offsetY / maxRadius;
+    joystickInput.magnitude = Math.min(
+      1,
+      Math.hypot(joystickInput.x, joystickInput.y)
+    );
+
+    joystickKnobEl.style.transform =
+      `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`;
   }
 
-  function bindDirectionButtons() {
-    document.querySelectorAll('[data-direction]').forEach((button) => {
-      const direction = button.dataset.direction;
-      const press = (event) => {
-        event.preventDefault();
-        const pointerId = event.pointerId ?? `fallback-${direction}`;
-        activeDirectionPointers.set(pointerId, direction);
-        refreshHeldDirections();
-        if (button.setPointerCapture && event.pointerId !== undefined) {
-          try { button.setPointerCapture(event.pointerId); } catch (_error) { /* ignored */ }
-        }
-      };
-      const release = (event) => {
-        if (event) event.preventDefault();
-        if (event && event.pointerId !== undefined) {
-          activeDirectionPointers.delete(event.pointerId);
-        } else {
-          for (const [pointerId, heldDirection] of activeDirectionPointers.entries()) {
-            if (heldDirection === direction) activeDirectionPointers.delete(pointerId);
-          }
-        }
-        refreshHeldDirections();
-      };
-      button.addEventListener('pointerdown', press, { passive: false });
-      button.addEventListener('pointerup', release, { passive: false });
-      button.addEventListener('pointercancel', release, { passive: false });
-      button.addEventListener('lostpointercapture', release);
-      button.addEventListener('contextmenu', (event) => event.preventDefault());
-    });
+  function startJoystick(event) {
+    if (activeJoystickPointerId !== null) return;
+    event.preventDefault();
+    activeJoystickPointerId = event.pointerId;
+    joystickEl.classList.add('is-active');
+
+    if (joystickEl.setPointerCapture) {
+      try {
+        joystickEl.setPointerCapture(event.pointerId);
+      } catch (_error) {
+        // The browser may already have established implicit pointer capture.
+      }
+    }
+
+    updateJoystickFromPointer(event);
   }
 
-  bindDirectionButtons();
-  window.addEventListener('blur', releaseAllDirections);
+  function moveJoystick(event) {
+    if (event.pointerId !== activeJoystickPointerId) return;
+    event.preventDefault();
+    updateJoystickFromPointer(event);
+  }
+
+  function endJoystick(event) {
+    if (
+      activeJoystickPointerId === null ||
+      (event && event.pointerId !== activeJoystickPointerId)
+    ) {
+      return;
+    }
+    if (event && event.cancelable) event.preventDefault();
+    resetJoystick();
+  }
+
+  // A captured pointer keeps tracking the thumb even if it moves outside the base.
+  // pointerup, pointercancel, lostpointercapture and app suspension all release input.
+  joystickEl.addEventListener('pointerdown', startJoystick, { passive: false });
+  joystickEl.addEventListener('pointermove', moveJoystick, { passive: false });
+  joystickEl.addEventListener('pointerup', endJoystick, { passive: false });
+  joystickEl.addEventListener('pointercancel', endJoystick, { passive: false });
+  joystickEl.addEventListener('lostpointercapture', endJoystick);
+  document.addEventListener('pointerup', endJoystick, { passive: false });
+  document.addEventListener('pointercancel', endJoystick, { passive: false });
+  joystickEl.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  window.addEventListener('blur', () => resetJoystick());
+  window.addEventListener('pagehide', () => resetJoystick());
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) releaseAllDirections();
+    if (document.hidden) resetJoystick();
   });
 
   function inspect() {
