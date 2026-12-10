@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101820">
   <meta name="description" content="RAIMEI WORLD P0 runtime test. No account or Firebase connection.">
-  <title>RAIMEI WORLD | P0 Test v0.2</title>
+  <title>RAIMEI WORLD | P0 Test v0.3</title>
   <style>
 :root {
   color-scheme: dark;
@@ -80,14 +80,12 @@ button { font: inherit; }
 #game-container {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
 }
 
+/* Phaser Scale Manager owns the canvas size. Do not force width/height here. */
 #game-container canvas {
   display: block;
-  width: 100%;
-  height: 100%;
   touch-action: none;
   image-rendering: pixelated;
 }
@@ -224,7 +222,7 @@ button { font: inherit; }
     <header class="topbar">
       <div class="brand">
         <span class="eyebrow">RAIMEI WORLD</span>
-        <strong>P0 実行環境テスト v0.2</strong>
+        <strong>P0 実行環境テスト v0.3</strong>
       </div>
       <div class="runtime" id="runtime" role="status" aria-live="polite">WebGLを確認中…</div>
     </header>
@@ -364,6 +362,8 @@ function startRaimeiP0() {
       this.grid = null;
       this.wallGraphics = null;
       this.lastPositionText = '';
+      this.lastViewportWidth = 0;
+      this.lastViewportHeight = 0;
       this.speed = 150;
     }
 
@@ -383,7 +383,17 @@ function startRaimeiP0() {
         : null;
 
       this.scale.on('resize', (gameSize) => {
-        this.redrawWorld(gameSize.width, gameSize.height);
+        const nextWidth = gameSize.width;
+        const nextHeight = gameSize.height;
+
+        // Keep the player's relative position when the phone rotates.
+        if (this.player && this.lastViewportWidth > 0 && this.lastViewportHeight > 0) {
+          const relativeX = this.player.x / this.lastViewportWidth;
+          const relativeY = this.player.y / this.lastViewportHeight;
+          this.player.setPosition(relativeX * nextWidth, relativeY * nextHeight);
+        }
+
+        this.redrawWorld(nextWidth, nextHeight);
       });
 
       this.redrawWorld(this.scale.width, this.scale.height);
@@ -411,11 +421,33 @@ function startRaimeiP0() {
         }
       }
 
-      // Obstacles are generated relative to the viewport for portrait and landscape tests.
+      // Keep obstacle proportions stable. Their positions adapt to the viewport,
+      // but width and height are expressed in the same square tile units.
+      const wallHeight = TILE * 2;
+      const wallWidthA = TILE * 5;
+      const wallWidthB = TILE * 6;
+      const placeWithin = (ratio, total, extent) =>
+        Phaser.Math.Clamp(total * ratio, 8, Math.max(8, total - extent - 8));
+
       this.walls = [
-        { x: w * 0.10, y: h * 0.26, width: w * 0.24, height: Math.max(18, h * 0.055) },
-        { x: w * 0.67, y: h * 0.34, width: w * 0.22, height: Math.max(18, h * 0.055) },
-        { x: w * 0.34, y: h * 0.76, width: w * 0.30, height: Math.max(18, h * 0.055) }
+        {
+          x: placeWithin(0.10, w, wallWidthA),
+          y: placeWithin(0.26, h, wallHeight),
+          width: wallWidthA,
+          height: wallHeight
+        },
+        {
+          x: placeWithin(0.67, w, wallWidthA),
+          y: placeWithin(0.34, h, wallHeight),
+          width: wallWidthA,
+          height: wallHeight
+        },
+        {
+          x: placeWithin(0.34, w, wallWidthB),
+          y: placeWithin(0.76, h, wallHeight),
+          width: wallWidthB,
+          height: wallHeight
+        }
       ];
 
       this.wallGraphics.clear();
@@ -431,6 +463,8 @@ function startRaimeiP0() {
       }
       this.clampPlayer(w, h);
       this.syncPlayerShadow();
+      this.lastViewportWidth = w;
+      this.lastViewportHeight = h;
       this.updateHud(w, h);
     }
 
@@ -503,7 +537,7 @@ function startRaimeiP0() {
   }
 
   try {
-    new Phaser.Game({
+    const game = new Phaser.Game({
       type: Phaser.WEBGL,
       parent: 'game-container',
       backgroundColor: '#20343b',
@@ -516,13 +550,39 @@ function startRaimeiP0() {
       },
       scale: {
         mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH
+        autoCenter: Phaser.Scale.NO_CENTER,
+        resizeInterval: 250
       },
       scene: [P0Scene],
       input: {
         activePointers: 3
       },
       banner: false
+    });
+
+    // iOS Safari can update the viewport and the CSS layout in separate steps.
+    // Re-measure after the game frame itself changes size or the page resumes.
+    let scaleRefreshFrame = 0;
+    const scheduleScaleRefresh = () => {
+      if (scaleRefreshFrame) cancelAnimationFrame(scaleRefreshFrame);
+      scaleRefreshFrame = requestAnimationFrame(() => {
+        scaleRefreshFrame = 0;
+        if (!document.hidden && game.scale) game.scale.refresh();
+      });
+    };
+
+    if ('ResizeObserver' in window) {
+      const frameObserver = new ResizeObserver(scheduleScaleRefresh);
+      frameObserver.observe(document.getElementById('game-frame'));
+    }
+
+    window.addEventListener('orientationchange', scheduleScaleRefresh, { passive: true });
+    window.addEventListener('pageshow', scheduleScaleRefresh);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', scheduleScaleRefresh, { passive: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) scheduleScaleRefresh();
     });
   } catch (error) {
     showFatal(error instanceof Error ? error.stack || error.message : String(error));
