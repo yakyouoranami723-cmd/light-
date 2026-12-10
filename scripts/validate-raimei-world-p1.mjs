@@ -15,7 +15,7 @@ const checks=[
  ['no always-visible ACT',!html.includes('id="act" class="visible"')]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);assert.equal(ok,true,name)}
-const blocks=[...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const blocks=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 assert.ok(blocks.length>=1);
 for(let i=0;i<blocks.length;i++)new Script(blocks[i][1],{filename:'p1-inline-'+i+'.js'});
 console.log('PASS parsed '+blocks.length+' inline script blocks');
