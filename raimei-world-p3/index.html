@@ -433,7 +433,7 @@ function create(data){
  const spawn=getSpawnPoint(requestedMap,spawnId)||getSpawnPoint(requestedMap,'start');
  sceneRef=scene;transitioning=false;nearby=null;
  panel.classList.remove('open');clearPanelActions();loading.classList.remove('show');
- scene.mapId=requestedMap;scene.world={width:map.width,height:map.height};
+ scene.mapId=requestedMap;selfProfile={...selfProfile,map:map.name};scene.world={width:map.width,height:map.height};
  scene.targets=[];scene.obstacles=[];
  buildPlazaOrRoom(scene,requestedMap);
  const player=scene.add.rectangle(spawn.x,spawn.y,18,18,0x70d6c2).setStrokeStyle(2,0xeafff9).setDepth(7);
