@@ -1,10 +1,10 @@
-# RAIMEI WORLD 開発環境・技術候補調査 v0.2.8
+# RAIMEI WORLD 開発環境・技術候補調査 v0.2.9
 
 - 調査日：2026年12月11日
 - ゲーム実行対象：スマートフォン（基準端末：iPhone 16 / iOS 26.6 / Safari）
 - 制作環境：GitHub連携と必要に応じたHP Chromebook。ゲームのPC/Chromebook対応とは分けて扱う
 - 開発方針：無料優先、ブラウザ中心、Vanilla JavaScript、既存Firebase環境は本番接続前に監査
-- 状態：P0/P1/P2/P3の独立試作でPhaser 4.2.1を使用中。P0のiPhone基本起動・操作と、P2のiPhone Safari基本往復はユーザー確認済み。P1のACT再検証は実装・Node.js動作テスト・静的検査successだが、個別のiPhone QAは未記録。P2はコア往復完了、補助QA継続。P3はスマートフォンUI・オンライン一覧モック・プロフィールカード・ステータス編集を仮データで実装し、Actions run 48692631812がsuccess、Pages build/deployment run 48692629713もsuccess。P3のiPhone実機QAは未実施。Firebase/Auth/DBはP0〜P3で未接続。Androidスマートフォンは未検証。PC/Chromebook上でのゲーム動作は非目標。
+- 状態：P0/P1/P2/P3の独立試作でPhaser 4.2.1を使用中。P0のiPhone基本起動・操作と、P2のiPhone Safari基本往復はユーザー確認済み。P1のACT再検証は実装・Node.js動作テスト・静的検査successだが、個別のiPhone QAは未記録。P2はコア往復完了、補助QA継続。P3はスマートフォンUI・オンライン一覧モック・プロフィールカード・ステータス編集を仮データで実装。Actions run 48692631812はソース構造・JavaScript構文・補助ロジックのNode.jsテストにsuccess、Pages run 48692629713はbuild・deploy各jobがsuccess。ブラウザ統合QA・iPhone実機QAは未実施。Firebase/Auth/DBはP0〜P3で未接続。Androidスマートフォンは未検証。PC/Chromebook上でのゲーム動作は非目標。
 
 ## 1. 結論
 
@@ -108,7 +108,7 @@ GitHub PagesはリポジトリのブランチやGitHub Actionsから静的サイ
 | P0 v0.4 | https://yakyouoranami723-cmd.github.io/light-/raimei-world-p0/ | 固定ワールド座標・カメラ追従・仮想スティック・衝突を実装。ユーザーからスマートフォンでの起動成功報告あり。Safari復帰等は継続確認。 |
 | P1 v0.1 | https://yakyouoranami723-cmd.github.io/light-/raimei-world-p1/ | 仮の広場・仮想スティック・衝突・カメラ・近接判定・条件付きACTを実装。ACT押下時の対象再検証をNode.js動作テスト・静的検査で確認。個別iPhone実機QAは項目別結果未記録。 |
 | P2 v0.1 | https://yakyouoranami723-cmd.github.io/light-/raimei-world-p2/ | ゲート・行き先選択・ロード・spawn・戻りゲートを実装。Actions run 48685371018 success。ユーザーがiPhone Safariで広場→仮マップ2→広場の基本往復成功を確認。補助QAは継続。 |
-| P3 v0.1 | https://yakyouoranami723-cmd.github.io/light-/raimei-world-p3/ | PHONE、オンライン一覧モック、プロフィールカード、ステータス編集・一覧と自分の吹き出しへの反映を実装。Actions run 48692631812 success（commit `30489844bcdca33b150b53bd87b62e41b3934a17`）。Pages build/deployment run 48692629713もsuccess。iPhone実機QAは未実施。 |
+| P3 v0.1 | https://yakyouoranami723-cmd.github.io/light-/raimei-world-p3/ | PHONE、オンライン一覧モック、プロフィールカード、ステータス編集・一覧と吹き出しへの反映機能を仮実装。Actions run 48692631812 success（ソース構造・構文・補助関数／移動ルールのNode.jsテスト）。Pages build/deployment run 48692629713もsuccess。ブラウザ統合QA・iPhone実機QAは未実施。 |
 
 P1の現行画面は機能検証用のグレーボックスであり、正式なタイル・スプライト・デザインではない。レイアウト・色・アートの最終調整は機能の骨格が固まってから行う。
 
@@ -233,9 +233,10 @@ P1の現行画面は機能検証用のグレーボックスであり、正式な
 - Firebase/Auth/Firestore/RTDB、実オンライン同期、永続保存、DM、他利用者へのワープは未接続・未実装。localStorage / sessionStorage / IndexedDBも使用しない。
 
 ### 自動検査
-- P3 Actions run `48692631812`：completed / success。UI構造、JS構文、UI/プロフィールデータの関数テスト、プロフィール許可リスト、P2往復ルール、バックエンドAPI未接続、永続ブラウザストレージ未使用を確認。
+- P3 Actions run `48692631812`：completed / success。ソース内のUI構造・文字列assertion、JavaScript構文、UI補助関数と移動ルールのNode.jsテスト、プロフィール許可リスト、バックエンドAPI未接続、永続ブラウザストレージ未使用を確認。
 - 対象commit `30489844bcdca33b150b53bd87b62e41b3934a17` は自分のプロフィールのマップ名同期修正を含む。
-- GitHub Pages build/deployment run `48692629713`：completed / success。P3のiPhone実機QAは別途必要。
+- GitHub Pages build/deployment run `48692629713`：build・deploy各jobがcompleted / success。成功は配信処理を示し、公開URLの実表示確認そのものではない。
+- ブラウザでPhaserを起動する統合テスト、UIイベントを連続操作するE2E、実行中SceneのUI連携確認はこのActionsに含まれない。
 - 自動検査はiPhone Safariの実際の表示・タップ・回転・Safari復帰を保証しない。
 
 ### 次の確認
@@ -249,3 +250,6 @@ P1の現行画面は機能検証用のグレーボックスであり、正式な
 
 ### v0.2.8更新履歴
 - P3のマップ名同期修正後の最新コードに対するActions run `48692631812`、GitHub Pages build/deployment run `48692629713` のsuccessを反映。ページ配信処理とiPhone実機QAを区別して記録。
+
+### v0.2.9更新履歴
+- Actionsの実際のvalidatorと実行ログを読み戻し、自動検査の範囲をソース構造・JavaScript構文・補助ロジックのNode.jsテストに限定して明記。ブラウザ統合QA・E2E・iPhone実機QAは未実施と区別。Pages build/deploy successを公開画面表示の確認と混同しない記述に修正.
