@@ -299,7 +299,7 @@ P1のACTロジック強化・自動検査・Pages公開は完了。次はiPhone 
 - 最初の検査run 48684479947は失敗。原因はvalidatorがページ内の「Firebase未接続」という説明文をFirebase SDK実装コードと誤認したこと。ゲーム本体の構文・遷移テスト失敗ではない。
 - 検査条件をSDK import・認証API・DB APIの有無に限定して修正。
 - sceneのresizeリスナー解放チェックを追加。
-- 最終検査run 48684681800：completed / success。
+- 最終検査run 48685371018：completed / success（QAメモ更新後の最新コミットで再検査）。run 48684681800と48685204984もそれぞれの時点でsuccess。
 - 成功ログで確認した項目：P2マーカー、Phaser 4.2.1固定、移動ルール別ファイル読込、行き先候補、遷移計画、ロード表示、遷移先spawn適用、戻りゲート、ACT再検証、Firebase未接続、認証/DBコードなし、JavaScript構文、往路・復路・スポーン座標・不正経路拒否。
 - このrunはP2ロジックの自動検査を示す。GitHub Pagesの新規P2公開反映とiPhone実機操作は別途確認が必要。実行環境からP2 Pagesの取得は確認できず、デプロイ状態は未確認のまま記録する。
 
@@ -318,3 +318,8 @@ P1のACTロジック強化・自動検査・Pages公開は完了。次はiPhone 
 - P1：コード実装・Node.jsのACT判定テスト・静的検査は完了。ユーザーから問題なしとの回答はあるが、項目別iPhone実機QAは未記録。
 - P2：独立試作コード・README・QAメモ・validator・専用ActionsワークフローをGitHub mainへ配置。P2 Actionsはsuccess。Pages反映とiPhone実機QAは未確認。
 - 次の作業：iPhone 16 SafariでP2の起動と往復遷移を確認する。問題があればP2内で修正する。P1のチェック状態をP2結果で代用しない。
+
+
+### 最終追記
+- P2最終検査run 48685371018：completed / success。Scene shutdown時のresizeリスナー解除を含む。
+- P2 QAメモ更新後のコミットに対する再検査であり、最新の自動検査結果として扱う。
