@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>RAIMEI WORLD | P3 Basic UI v0.1</title>
+<title>RAIMEI WORLD | P3 Basic UI v0.2</title>
 <style>
 /* P3 interface layer: deliberately plain functional greybox. */
 .header-actions{display:flex;align-items:center;gap:8px}
@@ -35,7 +35,7 @@
 .profile-field small{display:block;margin-bottom:3px;color:#a8bcc0;font-size:9px;letter-spacing:.08em}
 .profile-field p{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .phone-action{width:100%;margin-top:10px;padding:11px;border:1px solid #70d6c2;border-radius:9px;background:#284347;color:#effffb;font-weight:800}
-#statusInput{width:100%;min-height:88px;resize:vertical;padding:10px;border:1px solid #64777a;border-radius:8px;background:#101c21;color:#edf5f2;font:inherit;font-size:13px}
+#statusInput{width:100%;min-height:88px;resize:vertical;padding:10px;border:1px solid #64777a;border-radius:8px;background:#101c21;color:#edf5f2;font:inherit;font-size:16px}
 .status-count{margin:6px 0;color:#a8bcc0;font-size:10px}
 .status-saved{min-height:16px;color:#c7eee3;font-size:11px}
 @media(max-width:380px){.phone-card{max-height:88%}.phone-content{padding:11px}.phone-nav button{font-size:10px;padding:8px 2px}}
@@ -70,7 +70,7 @@ header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--lin
 </head>
 <body>
 <div id="app">
-<header><div class="brand"><small>RAIMEI WORLD / P3</small><strong>基本UI・情報画面試作 v0.1</strong></div><div class="header-actions"><div class="runtime" id="runtime">Phaser 読み込み中</div><button class="phone-trigger" id="phoneOpen" type="button">PHONE</button></div></header>
+<header><div class="brand"><small>RAIMEI WORLD / P3</small><strong>基本UI・情報画面試作 v0.2</strong></div><div class="header-actions"><div class="runtime" id="runtime">Phaser 読み込み中</div><button class="phone-trigger" id="phoneOpen" type="button">PHONE</button></div></header>
 <main id="frame" aria-label="RAIMEI WORLD マップ遷移試作">
 <div id="game"></div>
 <div class="hud"><span class="pill" id="mapName">広場</span><span class="pill" id="coord">位置 --, --</span></div>
@@ -445,7 +445,16 @@ function create(data){
  scene.statusBubble.setVisible(Boolean(selfProfile.status));
  scene.cameras.main.setBounds(0,0,map.width,map.height);
  scene.cameras.main.startFollow(player,true,.12,.12);
- const resizeHandler=()=>scene.cameras.main.setViewport(0,0,scene.scale.width,scene.scale.height);
+ const camera=scene.cameras.main;
+ const resizeHandler=(gameSize)=>{
+  const width=gameSize&&Number.isFinite(gameSize.width)?gameSize.width:scene.scale.width;
+  const height=gameSize&&Number.isFinite(gameSize.height)?gameSize.height:scene.scale.height;
+  camera.setViewport(0,0,width,height);
+  camera.setBounds(0,0,map.width,map.height);
+  camera.stopFollow();
+  camera.centerOn(player.x,player.y);
+  camera.startFollow(player,true,.12,.12);
+ };
  scene.scale.on('resize',resizeHandler);
  scene.events.once('shutdown',()=>scene.scale.off('resize',resizeHandler));
  mapName.textContent=map.name;
