@@ -44,7 +44,7 @@
 
   function makeStatusUpdate(profile, message) {
     const normalized = String(message ?? '')
-      .replace(/\\r\\n?/g, '\\n')
+      .replace(/\r\n?/g, '\n')
       .trim()
       .slice(0, 60);
     return { ...profile, status: normalized };
