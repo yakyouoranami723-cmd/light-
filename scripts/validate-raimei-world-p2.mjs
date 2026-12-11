@@ -17,6 +17,7 @@ const checks = [
   ['nearest target is revalidated', html.includes('findNearestTarget(scene)!==target')],
   ['target must remain registered', html.includes('scene.targets.includes(target)')],
   ['disabled targets are rejected', html.includes('target.enabled===false')],
+  ['resize listeners are cleaned up on scene shutdown', html.includes("scene.events.once('shutdown'") && html.includes('scene.scale.off(\'resize\',resizeHandler)')],
   ['Firebase remains disconnected', html.includes('Firebase未接続・仮データ')],
   ['no Firebase SDK or auth/data API code', !/(?:firebasejs|firebase-app|firebase-auth|firebase-database|firestore\s*\(|signInWith[A-Z]|getFirestore|initializeApp\s*\()/i.test(html)]
 ];
