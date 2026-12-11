@@ -480,4 +480,5 @@ P1のACTロジック強化・自動検査・Pages公開は完了。次はiPhone 
 - 統合仕様：`RAIMEI_WORLD_統合仕様書_v1.1.2_2026-12-11.md`
 - 画面/UI：`RAIMEI_WORLD_画面遷移・UI設計_v0.7.3_2026-12-11.md`
 - P4監査メモ：`RAIMEI_WORLD_P4_既存LightOS監査メモ_v0.1_2026-12-11.md`
+- 開発環境調査：`RAIMEI_WORLD_開発環境・技術候補調査_v0.3.1_2026-12-11.md`
 - P3 QA：`raimei-world-p3/QAメモ.md`
