@@ -20,7 +20,7 @@ const checks = [
   ['phone and info panels block movement', html.includes('function isUiBlocking()') && html.includes('if(transitioning||isUiBlocking())')],
   ['joystick cannot start behind an open UI', html.includes('if(pointer!==null||transitioning||isUiBlocking())return;')],
   ['profile display uses allowlisted fields', uiSource.includes('PUBLIC_FIELDS') && uiSource.includes('function findPublicProfile')],
-  ['no backend SDK or auth/data API code', !/(?:firebasejs|firebase-app|firebase-auth|firebase-database|firestore\\s*\\(|signInWith[A-Z]|getFirestore|initializeApp\\s*\\()/i.test(html + uiSource + travelSource)],
+  ['no backend SDK or auth/data API code', !/(?:firebasejs|firebase-app|firebase-auth|firebase-database|firestore\s*\(|signInWith[A-Z]|getFirestore|initializeApp\s*\()/i.test(html + uiSource + travelSource)],
   ['no persistent browser storage', !/(?:localStorage|sessionStorage|indexedDB)/i.test(html + uiSource)]
 ];
 
@@ -29,7 +29,7 @@ for (const [name, ok] of checks) {
   assert.equal(ok, true, name);
 }
 
-const inlineScripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
 assert.equal(inlineScripts.length, 1, 'Expected one inline application script');
 new Script(inlineScripts[0][1], { filename: 'raimei-world-p3-inline.js' });
 new Script(travelSource, { filename: 'raimei-world-p3-travel-rules.js' });
