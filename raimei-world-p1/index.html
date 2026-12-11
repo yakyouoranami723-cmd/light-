@@ -34,7 +34,7 @@ header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--lin
 <div id="game"></div>
 <div class="hud"><span class="pill">広場</span><span class="pill" id="coord">位置 --, --</span></div>
 <div id="toast">左スティックで広場を歩いてみよう</div>
-<div class="controls"><div class="stick" id="stick" aria-label="移動スティック"><div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div></div><button id="act" type="button" aria-label="対象を調べる">ACT</button></div>
+<div class="controls"><div class="stick" id="stick" aria-label="移動スティック"><div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div></div><button id="act" type="button" aria-label="対象を調べる" aria-hidden="true" disabled>ACT</button></div>
 <div id="panel"><div class="panel-card"><small id="panelType">INTERACTION</small><h2 id="panelTitle">対象</h2><p id="panelText"></p><button id="closePanel" type="button">閉じる</button></div></div>
 </main>
 <footer><span>対象に近づくとACTが出現</span><span>Firebase未接続・仮データ</span></footer>
@@ -55,9 +55,60 @@ stick.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefau
 stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();moveStick(e)}},{passive:false});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>stick.addEventListener(t,e=>{if(pointer===null||e.pointerId===pointer)release()}));
 window.addEventListener('blur',release);window.addEventListener('pagehide',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
-function openPanel(target){if(!target)return;panelTitle.textContent=target.title;panelText.textContent=target.text;panelType.textContent=target.kind.toUpperCase();panel.classList.add('open');release()}
-act.addEventListener('click',()=>{if(sceneRef&&nearby)openPanel(nearby)});
-document.getElementById('closePanel').addEventListener('click',()=>panel.classList.remove('open'));
+function isTargetInteractable(scene,target){
+if(!scene||scene!==sceneRef||!scene.player||!Array.isArray(scene.targets))return false;
+if(!scene.targets.includes(target)||target.enabled===false)return false;
+const range=Number(target.range);
+if(!Number.isFinite(range)||range<=0)return false;
+return Math.hypot(scene.player.x-target.x,scene.player.y-target.y)<range;
+}
+function findNearestTarget(scene){
+if(!scene||scene!==sceneRef||!Array.isArray(scene.targets))return null;
+let found=null,best=Infinity;
+for(const target of scene.targets){
+if(!isTargetInteractable(scene,target))continue;
+const d=Math.hypot(scene.player.x-target.x,scene.player.y-target.y);
+if(d<best){found=target;best=d}
+}
+return found;
+}
+function setActTarget(target){
+nearby=target;
+const visible=!!target&&!panel.classList.contains('open');
+act.classList.toggle('visible',visible);
+act.setAttribute('aria-hidden',visible?'false':'true');
+act.disabled=!visible;
+}
+function openPanel(target,scene){
+if(!isTargetInteractable(scene,target)||findNearestTarget(scene)!==target)return false;
+panelTitle.textContent=target.title;
+panelText.textContent=target.text;
+panelType.textContent=target.kind.toUpperCase();
+panel.dataset.target=target.id||'';
+panel.classList.add('open');
+setActTarget(null);
+release();
+return true;
+}
+act.addEventListener('click',()=>{
+const scene=sceneRef;
+const expected=nearby;
+const current=findNearestTarget(scene);
+if(!expected||current!==expected||!isTargetInteractable(scene,expected)){
+setActTarget(current);
+say(current?'対象が切り替わりました。もう一度ACTを押してください。':'対象から離れました。近づいてもう一度試してください。');
+return;
+}
+if(!openPanel(expected,scene)){
+setActTarget(findNearestTarget(scene));
+say('対象を確認できませんでした。もう一度試してください。');
+}
+});
+document.getElementById('closePanel').addEventListener('click',()=>{
+panel.classList.remove('open');
+delete panel.dataset.target;
+setActTarget(findNearestTarget(sceneRef));
+});
 const config={type:Phaser.WEBGL,parent:'game',backgroundColor:'#1d3438',pixelArt:true,roundPixels:true,antialias:false,scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.NO_CENTER},input:{activePointers:3},scene:{create,update}};
 function create(){
 const s=this;sceneRef=s;s.physicsEnabled=false;
@@ -72,7 +123,7 @@ function block(x,y,w,h,color,edge=0x9bb6a8){const o=s.add.rectangle(x,y,w,h,colo
 function tree(x,y){s.add.ellipse(x+3,y+7,42,22,0x142b28,.55).setDepth(1);s.add.rectangle(x,y+15,9,18,0x79583c).setDepth(2);s.add.circle(x,y,24,0x376b50).setStrokeStyle(2,0x80a987).setDepth(3);s.add.circle(x-8,y-7,8,0x4d815f).setDepth(4);obstacles.push({x:x-15,y:y-15,w:30,h:30})}
 [[220,220],[340,220],[940,220],[1060,220],[220,740],[340,740],[940,740],[1060,740],[480,300],[800,660]].forEach(p=>tree(...p));
 block(420,570,92,24,0x765c45,0xc5a47b);block(860,570,92,24,0x765c45,0xc5a47b);
-function target(x,y,w,h,title,kind,text,color){block(x,y,w,h,color,0x9dc5b7);targets.push({x,y,range:82,title,kind,text})}
+function target(x,y,w,h,title,kind,text,color){block(x,y,w,h,color,0x9dc5b7);targets.push({id:'target-'+(targets.length+1),x,y,range:82,enabled:true,title,kind,text})}
 target(640,270,92,28,'広場の案内板','GUIDE','RAIMEI WORLDへようこそ。ここはみんなが集まる広場です。マップの入口やイベント情報は、今後ここから確認できるようにします。',0x3e6660);
 target(420,570,92,24,'ベンチ','REST','ベンチです。今は座る機能の試作前なので、ここでは調べる反応だけを確認できます。',0x765c45);
 target(860,570,92,24,'ベンチ','REST','ベンチです。座る機能の追加候補地点です。',0x765c45);
@@ -91,9 +142,8 @@ const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
 const step=s.speed*Math.min(dt,50)/1000;
 if(!blocked(p.x+dx*step,p.y))p.x+=dx*step;if(!blocked(p.x,p.y+dy*step))p.y+=dy*step;
 let found=null,best=Infinity;for(const t of s.targets){const d=Math.hypot(p.x-t.x,p.y-t.y);if(d<t.range&&d<best){found=t;best=d}}
-nearby=found;act.classList.toggle('visible',!!found);act.setAttribute('aria-hidden',found?'false':'true');
+setActTarget(found);
 coord.textContent='位置 '+Math.round(p.x)+', '+Math.round(p.y);
-if(panel.classList.contains('open')&&found!==null&&found!==panel.dataset.target){/* Keep an open panel stable; closing is explicit. */}
 }
 new Phaser.Game(config);
 })();
