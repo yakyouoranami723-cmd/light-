@@ -1,4 +1,4 @@
-# RAIMEI WORLD P3 v0.1：基本UI・情報画面モック
+# RAIMEI WORLD P3 v0.2：基本UI・情報画面モック
 
 P2のゲート移動を保持したまま、スマートフォンメニュー、オンライン一覧、プロフィールカード、ステータス編集を試す独立ページです。
 
@@ -43,3 +43,9 @@ https://yakyouoranami723-cmd.github.io/light-/raimei-world-p3/
 ## 自動検査
 `scripts/validate-raimei-world-p3.mjs` で、HTML内JavaScript構文、公開プロフィールの許可リスト、ステータス更新、P2マップ往復ルール、バックエンドSDK未接続を確認します。
 GitHub Actionsの成功は自動検査の結果であり、iPhone実機操作の代替ではありません。
+
+
+## v0.2 修正
+- iPhone Safariで入力欄フォーカス時にページが自動拡大される問題への対策として、ステータス入力欄の文字サイズを16pxに変更。
+- 画面回転後にカメラがプレイヤーを見失う問題への対策として、resizeイベント時にカメラのviewport・boundsを再設定し、プレイヤー位置へ再センタリングして追従を再開。
+- 上記はコード上の修正。iPhone実機での再確認は未完了。
