@@ -272,7 +272,9 @@ function create(data){
  scene.player=player;scene.speed=190;
  scene.cameras.main.setBounds(0,0,map.width,map.height);
  scene.cameras.main.startFollow(player,true,.12,.12);
- scene.scale.on('resize',()=>scene.cameras.main.setViewport(0,0,scene.scale.width,scene.scale.height));
+ const resizeHandler=()=>scene.cameras.main.setViewport(0,0,scene.scale.width,scene.scale.height);
+ scene.scale.on('resize',resizeHandler);
+ scene.events.once('shutdown',()=>scene.scale.off('resize',resizeHandler));
  mapName.textContent=map.name;
  runtime.textContent='Phaser 4.2.1 / P2';
  coord.textContent='位置 '+Math.round(player.x)+', '+Math.round(player.y);
