@@ -18,7 +18,7 @@ const checks = [
   ['target must remain registered', html.includes('scene.targets.includes(target)')],
   ['disabled targets are rejected', html.includes('target.enabled===false')],
   ['Firebase remains disconnected', html.includes('Firebase未接続・仮データ')],
-  ['no Firebase SDK or auth/data API code', !/(?:firebasejs|firebase-app|firebase-auth|firebase-database|firestore\\s*\\(|signInWith[A-Z]|getFirestore|initializeApp\\s*\\()/i.test(html)]
+  ['no Firebase SDK or auth/data API code', !/(?:firebasejs|firebase-app|firebase-auth|firebase-database|firestore\s*\(|signInWith[A-Z]|getFirestore|initializeApp\s*\()/i.test(html)]
 ];
 
 for (const [name, ok] of checks) {
