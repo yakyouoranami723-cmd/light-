@@ -26,3 +26,12 @@ P1のコードを保持したまま、P2のゲート経由マップ遷移を独�
 
 ## 現在の状態
 未実施。GitHub Actionsの自動検査・Pages公開結果と、iPhone実機QAは別々に記録する。
+
+
+## 2026-12-11 自動検査の記録
+- P2専用Actions run 48684681800：completed / success。
+- 検査内容：ページマーカー、Phaser 4.2.1固定、遷移ルール分離、移動先一覧、遷移計画の検証、ロード表示、spawn反映、戻りゲート、ACT対象の再検証、Firebase/API未接続、インラインJavaScript構文、往路・復路・spawn値・不正経路拒否。
+- 初回run 48684479947はvalidatorが「Firebase未接続」の説明文を誤検出したもの。ゲーム本体の不具合ではなく、検査条件をSDK/API使用の有無へ修正してsuccessを確認。
+- scene再起動後のresizeリスナー重複を防ぐため、shutdown時にリスナーを解除する実装と静的チェックを追加。
+- GitHub Pages上で新しいP2ページが実際に配信されているかは未確認。
+- iPhone実機QAのチェック項目はまだ合格扱いにしない。
