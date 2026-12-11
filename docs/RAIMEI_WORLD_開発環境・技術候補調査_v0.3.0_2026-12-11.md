@@ -1,4 +1,4 @@
-# RAIMEI WORLD 開発環境・技術候補調査 v0.2.9
+# RAIMEI WORLD 開発環境・技術候補調査 v0.3.0
 
 - 調査日：2026年12月11日
 - ゲーム実行対象：スマートフォン（基準端末：iPhone 16 / iOS 26.6 / Safari）
@@ -262,3 +262,12 @@ P1の現行画面は機能検証用のグレーボックスであり、正式な
 - 修正コードcommit：`86003c9627fe93de4a90aa35978eb68464d655ba`。P3 Actions run `48701942645` はcompleted / successだが、ブラウザ統合QA/E2Eを含まない。
 - 残る実機QA：PHONEとプロフィール画面の遷移、ステータス保存・一覧・吹き出し反映、UI中の移動停止/復帰、ゲート往復、ACT、衝突・境界、ロード中連打、回転時UIレイアウト、Safari復帰。
 - 次段階でP4へ進む場合、Firebase/Auth/DB接続前にLight OSの既存構成・Security Rules・データ分離を監査する。
+
+## 17. P3 iPhone実機QA完了・次工程（2026-12-11 / v0.3.0）
+
+- P3基本機能のiPhone 16 / iOS 26.6実機QAは、ユーザー報告によりチェックリスト全項目合格・未チェック0件。
+- PHONE開閉、オンライン一覧、プロフィール、ステータス反映、移動ロック/復帰、ACT、ゲート往復、連続タップ、ACT離脱、衝突・境界、縦横回転後UI、Safari復帰まで確認済み。
+- 対象URL：`https://yakyouoranami723-cmd.github.io/light-/raimei-world-p3/?utm_source=chatgpt.com`。ホーム画面追加版も同じ公開URLを使用。
+- QAメモ：`raimei-world-p3/QAメモ.md` v0.5。
+- 既存Actionsはソース構造・構文・Node.js補助ロジック検査。ブラウザE2E自動化は未導入。本番Firebase/Auth/Firestore/RTDB、実ユーザー同期、永続化、Android、長時間・多端末負荷、正式デザインも未実施。
+- 次はP4接続作業ではなく、既存Light OSのFirebase Auth・Firestore/RTDB・Security Rules・データ構造を読み取り専用で監査し、World用データの分離と権限境界を設計する。監査完了前に本番接続しない。
