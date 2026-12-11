@@ -188,7 +188,7 @@ P1の現行画面は機能検証用のグレーボックスであり、正式な
 - .github/workflows/raimei-world-p2-checks.yml：P2専用Actions。
 
 ### 検証
-- Actions run 48684681800：completed / success。
+- Actions run 48685371018：completed / success。
 - 往路・復路で異なるスポーン先に出現するルール、未定義の移動先・spawn・同一マップへの遷移の拒否をテスト。
 - リサイズイベントリスナーをSceneのshutdownで解除し、シーン再起動時の重複登録を防ぐ。
 - 初回失敗run 48684479947はvalidatorの誤判定。P2 HTML内の状態説明「Firebase未接続」までコード使用と判定していたためで、ゲーム本体の失敗ではない。検査条件をSDK/API実装の有無へ修正後にsuccess。
@@ -199,3 +199,6 @@ P1の現行画面は機能検証用のグレーボックスであり、正式な
 - GitHub Pages上でのP2最新コードの反映
 - P1個別iPhone実機QA（ユーザーから「大丈夫」との回答はあるが、項目別結果は未記録）
 - Android対応は引き続き未検証。
+
+
+- 最終検査run 48685371018：completed / success。resizeリスナー解放と往路・復路の動的テストを含む。
