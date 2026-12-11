@@ -12,7 +12,15 @@ const checks=[
  ['collision check',html.includes('function blocked(x,y)')],
  ['map camera bounds',html.includes('setBounds(0,0,WORLD.w,WORLD.h)')],
  ['Firebase not connected',html.includes('Firebase未接続・仮データ')],
- ['no always-visible ACT',!html.includes('id="act" class="visible"')]
+ ['no always-visible ACT',!html.includes('id="act" class="visible"')],
+ ['ACT starts disabled',html.includes('aria-hidden="true" disabled')],
+ ['target identity is registered',html.includes('scene.targets.includes(target)')],
+ ['disabled targets are rejected',html.includes('target.enabled===false')],
+ ['range is validated at tap time',html.includes('function isTargetInteractable(scene,target)')],
+ ['nearest target is freshly resolved',html.includes('function findNearestTarget(scene)')],
+ ['stale target selection is rejected',html.includes('current!==expected')],
+ ['panel revalidates exact target',html.includes('findNearestTarget(scene)!==target')],
+ ['ACT is disabled when no target',html.includes('act.disabled=!visible')]
 ];
 for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);assert.equal(ok,true,name)}
 const blocks=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
