@@ -49,7 +49,7 @@ const helperSource=[
   extractFunction('isTargetInteractable'),
   extractFunction('findNearestTarget'),
   'globalThis.testFns={isTargetInteractable,findNearestTarget};'
-].join('\\n');
+].join('\n');
 new Script(helperSource,{filename:'p1-act-helpers.test.js'}).runInNewContext(helperContext);
 const nearTarget={id:'near',x:0,y:0,range:12,enabled:true};
 const farTarget={id:'far',x:18,y:0,range:30,enabled:true};
