@@ -242,9 +242,12 @@ Worldとライメイ本体で同じ認証を使っても、個人会話・個人
 - P2は仮データのみ。本番認証・Firebase・Presenceは実装しない。
 
 ### 実装と検証の区別
-- GitHub Actions run 48684681800：completed / success。移動ルールの往路・復路・スポーン座標・不正経路拒否、JavaScript構文と構造を自動検査。
+- GitHub Actions run 48685371018：completed / success。移動ルールの往路・復路・スポーン座標・不正経路拒否、JavaScript構文と構造を自動検査。
 - iPhone実機QA：未実施。公開ページの反映もこの記録時点では未確認。
 - P1の実機QA未記録は引き続き別状態として保持する。
 
 ### 更新履歴
 - v0.4 / 2026-12-11：P2独立試作の遷移画面・仮寸法・接続先・spawn・ロード処理と自動検査状況を追記。
+
+
+- 最終検査run 48685371018：completed / success。resizeリスナー解放と往路・復路の動的テストを含む。
