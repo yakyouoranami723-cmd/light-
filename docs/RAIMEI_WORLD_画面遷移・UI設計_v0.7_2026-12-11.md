@@ -1,9 +1,9 @@
-# RAIMEI WORLD 画面遷移・UI設計 v0.7
+# RAIMEI WORLD 画面遷移・UI設計 v0.7.1
 
 - 更新日：2026年12月11日
-- 対応基準：RAIMEI WORLD 統合仕様書 v1.0.9
+- 対応基準：RAIMEI WORLD 統合仕様書 v1.1.0
 - 用途：画面・UI・実装順を、実装担当者が引き継いで使える形に整理する。
-- 状態：スマートフォン専用方針・ACTの表示ルールは決定。P3の基本UIを仮実装し、自動検査success。iPhone実機QAは未実施。画面は機能検証用グレーボックスであり、最終デザインではない。
+- 状態：スマートフォン専用方針・ACT表示ルールは決定。P3基本UIは仮実装済み。自動検査はソース構造・構文・補助ロジックのNode.jsテストまで成功。ブラウザ統合QA・iPhone実機QAは未実施。画面は機能検証用グレーボックスであり、最終デザインではない。
 
 ## 1. 全体フロー
 
@@ -310,8 +310,9 @@ flowchart TD
 - P2のゲート往復ロジックは独立コピーで保持し、P2本体へ変更を加えない。
 
 ### 14-5. 検証状況
-- GitHub Actions P3 checks run `48692631812`：completed / success。ページ構造、JavaScript構文、UIロジック、プロフィール許可リスト、永続ストレージ未使用、Firebase等未接続、P2移動ルールに加え、マップ名同期修正後のコードを再検査。対象commitは `30489844bcdca33b150b53bd87b62e41b3934a17`。
-- GitHub Pages build/deployment run `48692629713`：completed / success（同じcommit）。iPhone実機表示・操作は未確認。
+- GitHub Actions P3 checks run `48692631812`：completed / success。検査内容は、ページ内の構造・文字列assertion、アプリ・移動ルール・UIルールのJavaScript構文、UI補助関数（ダミー一覧、ステータス正規化・60字上限、プロフィール許可リスト）と移動ルール（往復・spawn・不正経路拒否）のNode.jsテスト、バックエンドSDK/API・永続ストレージ未使用の確認。対象commitは `30489844bcdca33b150b53bd87b62e41b3934a17`。
+- GitHub Pages run `48692629713`：build・deploy各jobがcompleted / success（同じcommit）。これはbuild/deploy処理の成功であり、公開URLの表示や画面操作を直接確認したものではない。
+- ブラウザでPhaserを起動する統合テスト、PHONE・プロフィール・フォームを一連操作するE2Eテストは未実施。実行中Sceneの吹き出し・移動停止・ACT・ゲート画面の連携も、ブラウザでは未確認。
 - iPhone 16 Safari実機QAは未実施。画面開閉、プロフィール遷移、ステータス反映、マップ操作、縦横回転、Safari復帰は実機で確認してからチェックする。
 
 ### 更新履歴
@@ -320,3 +321,4 @@ flowchart TD
 
 ### 更新履歴
 - v0.7 / 2026-12-11：P3の最新コード（マップ名同期修正後）に対するActions run `48692631812` とPages deployment run `48692629713` のsuccessを反映。iPhone Safari実機QAは未実施のまま保持。
+- v0.7.1 / 2026-12-11：P3の自動検査がソース構造・構文・補助ロジックのNode.jsテストであり、ブラウザ統合QA・実機QAを含まないことを明記。Pages build/deployの成功と公開画面の実表示を区別。対応する統合仕様書をv1.1.0へ更新.
