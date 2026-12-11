@@ -49,3 +49,11 @@ https://yakyouoranami723-cmd.github.io/light-/raimei-world-p2/
 - その処理を含むコード・validatorのGitHub Actions run 48684901488：success。
 - README/QA更新前の最終コード検査run 48685204984：success。往路・復路・spawn・不正経路拒否に加え、resizeリスナー解放をPASS。
 - Pagesの新規URLへの反映と、iPhoneでの実操作はまだ別途確認が必要。
+
+
+## iPhone Safari実機確認（2026-12-11）
+- ユーザー報告により、P2公開ページをiPhone Safariで起動し、広場から仮マップ2へ移動、戻りゲートから広場へ帰還する基本往復に成功。
+- これによりP2のコア完了条件を達成。
+- 衝突・境界、ACTの離脱時消失、ロード中の連打、画面回転、Safariバックグラウンド復帰は補助QAとして未確認。
+- 自動検査run 48685371018は別途success。自動検査は実機操作の代替ではない。
+- P1の個別実機QAやP1の統合判断を意味するものではない。
