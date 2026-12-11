@@ -31,7 +31,7 @@ https://yakyouoranami723-cmd.github.io/light-/raimei-world-p1/
 ## 現在の開発段階
 - これは機能検証用のグレーボックスです。床・木・ベンチ・案内板等は仮図形で、正式なピクセルアートや最終マップではありません。
 - 最終レイアウト、配色、UI寸法、余白、装飾は、移動・衝突・対象判定・ACT・回転等の基本機能を確認した後に調整します。
-- GitHub Actionsの静的JavaScript検査とGitHub Pagesデプロイは成功しています。ただし個別のiPhone実機QAは別途確認が必要で、全項目の合格を意味しません。
+- GitHub Actionsの静的JavaScript検査、ACT判定関数の動作テスト、GitHub Pagesデプロイは成功しています。ただし個別のiPhone実機QAは別途確認が必要で、全項目の合格を意味しません。
 
 ## 未実装
 - プレイヤー用の正式アバター・歩行アニメーション
