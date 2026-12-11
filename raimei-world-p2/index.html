@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>RAIMEI WORLD | P2 Map Transition v0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:rgba(13,24,31,.94);--line:#35515b;--text:#edf5f2;--muted:#a8bcc0;--accent:#70d6c2;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);touch-action:none;overscroll-behavior:none}button{font:inherit}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header,footer{z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;background:var(--panel);border-color:var(--line)}
+header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.brand{display:grid;gap:2px}.brand small{font-size:9px;letter-spacing:.2em;font-weight:900;color:var(--accent)}.brand strong{font-size:14px}.runtime{font-size:10px;color:var(--accent);text-align:right}
+#frame{position:relative;min-height:0;overflow:hidden}#game{position:absolute;inset:0}#game canvas{display:block;touch-action:none;image-rendering:pixelated}
+.hud{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.pill{padding:6px 10px;border:1px solid #47716f;border-radius:99px;background:#102229df;font-size:10px;color:#e6f7f1}
+.controls{position:absolute;z-index:5;inset:auto 14px 12px;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.stick{width:144px;height:144px;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.stick-base{width:120px;height:120px;position:relative;border:2px solid #70d6c288;border-radius:50%;background:#11272e99;display:grid;place-items:center;box-shadow:0 5px 18px #0005}
+.stick-knob{position:absolute;left:50%;top:50%;width:50px;height:50px;border:2px solid #c6fff2;border-radius:50%;background:#43a697f0;transform:translate(-50%,-50%);pointer-events:none}
+#act{display:none;pointer-events:auto;width:82px;height:82px;margin:0 2px 8px 0;border:2px solid #70d6c2;border-radius:50%;background:#11272ef2;color:#eafff9;font-size:17px;font-weight:900;letter-spacing:.08em;box-shadow:0 5px 18px #0006;touch-action:none}
+#act.visible{display:grid;place-items:center}#act:active{background:#285c5c}
+#toast{position:absolute;z-index:3;left:50%;bottom:164px;transform:translateX(-50%);max-width:84%;padding:8px 12px;border:1px solid #70d6c255;border-radius:12px;background:#0a1218e8;font-size:11px;text-align:center;pointer-events:none}
+#panel{position:absolute;z-index:8;inset:0;display:none;place-items:center;padding:22px;background:#06101699;backdrop-filter:blur(3px)}
+#panel.open{display:grid}.panel-card{width:min(100%,360px);max-height:80%;overflow:auto;padding:20px;border:1px solid #70d6c277;border-radius:18px;background:#102129;box-shadow:0 12px 36px #0008}
+.panel-card small{color:var(--accent);font-weight:900;letter-spacing:.16em}.panel-card h2{margin:8px 0;font-size:20px}.panel-card p{font-size:13px;line-height:1.7;color:#c7d8d6}
+.panel-card button{width:100%;margin-top:10px;padding:12px;border:1px solid #70d6c2;border-radius:12px;background:#193a40;color:#effffb;font-weight:800}
+#panelActions{display:grid;gap:2px}#panelActions:empty{display:none}
+#loading{position:absolute;z-index:10;inset:0;display:none;place-items:center;padding:24px;background:#061016e8;backdrop-filter:blur(4px);text-align:center}
+#loading.show{display:grid}.loading-card{width:min(100%,320px);padding:24px;border:1px solid #70d6c277;border-radius:18px;background:#102129}
+.loading-card small{color:var(--accent);font-weight:900;letter-spacing:.18em}.loading-card strong{display:block;margin-top:10px;font-size:21px}.loading-card p{font-size:12px;color:#c7d8d6}
+@media(max-width:380px){.stick{width:128px;height:128px}.stick-base{width:108px;height:108px}.stick-knob{width:46px;height:46px}#act{width:74px;height:74px}}
+@media(orientation:landscape) and (max-height:420px){.controls{inset:auto 10px 6px}.stick{width:112px;height:112px}.stick-base{width:94px;height:94px}.stick-knob{width:40px;height:40px}#act{width:68px;height:68px;margin-bottom:3px}#toast{bottom:120px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand"><small>RAIMEI WORLD / P2</small><strong>マップ遷移・往復試作 v0.1</strong></div><div class="runtime" id="runtime">Phaser 読み込み中</div></header>
+<main id="frame" aria-label="RAIMEI WORLD マップ遷移試作">
+<div id="game"></div>
+<div class="hud"><span class="pill" id="mapName">広場</span><span class="pill" id="coord">位置 --, --</span></div>
+<div id="toast">左スティックで移動し、ゲートに近づいてACT</div>
+<div class="controls"><div class="stick" id="stick" aria-label="移動スティック"><div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div></div><button id="act" type="button" aria-label="対象を調べる" aria-hidden="true" disabled>ACT</button></div>
+<div id="panel"><div class="panel-card"><small id="panelType">INTERACTION</small><h2 id="panelTitle">対象</h2><p id="panelText"></p><div id="panelActions"></div><button id="closePanel" type="button">閉じる</button></div></div>
+<div id="loading"><div class="loading-card"><small>MAP TRANSITION</small><strong id="loadingTitle">移動中...</strong><p>到着地点を準備しています</p></div></div>
+</main>
+<footer><span>ゲートから仮マップ2つを往復</span><span>Firebase未接続・仮データ</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
+<script src="./travel-rules.js"></script>
+<script>
+'use strict';
+(() => {
+const { MAPS, getAvailableDestinations, getSpawnPoint, buildTravelPlan } = window.RaimeiWorldRules;
+const runtime=document.getElementById('runtime'),coord=document.getElementById('coord'),toast=document.getElementById('toast');
+const mapName=document.getElementById('mapName');
+const stick=document.getElementById('stick'),base=document.getElementById('stickBase'),knob=document.getElementById('stickKnob');
+const act=document.getElementById('act'),panel=document.getElementById('panel'),panelTitle=document.getElementById('panelTitle'),panelText=document.getElementById('panelText'),panelType=document.getElementById('panelType');
+const panelActions=document.getElementById('panelActions'),loading=document.getElementById('loading'),loadingTitle=document.getElementById('loadingTitle');
+const input={x:0,y:0,m:0};let pointer=null,sceneRef=null,nearby=null,transitioning=false;
+const dead=.16;
+function say(message){toast.textContent=message}
+function release(){
+ pointer=null;input.x=0;input.y=0;input.m=0;
+ knob.style.transform='translate(-50%,-50%)';
+}
+function moveStick(event){
+ const rect=base.getBoundingClientRect(),knobRect=knob.getBoundingClientRect();
+ const max=Math.max(1,Math.min(rect.width,rect.height)/2-knobRect.width/2-4);
+ let x=event.clientX-(rect.left+rect.width/2),y=event.clientY-(rect.top+rect.height/2),distance=Math.hypot(x,y);
+ if(distance>max){x*=max/distance;y*=max/distance}
+ input.x=x/max;input.y=y/max;input.m=Math.min(1,Math.hypot(input.x,input.y));
+ knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))';
+}
+stick.addEventListener('pointerdown',event=>{
+ if(pointer!==null||transitioning)return;
+ event.preventDefault();pointer=event.pointerId;stick.setPointerCapture?.(event.pointerId);moveStick(event);
+},{passive:false});
+stick.addEventListener('pointermove',event=>{
+ if(event.pointerId===pointer){event.preventDefault();moveStick(event)}
+},{passive:false});
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>stick.addEventListener(type,event=>{
+ if(pointer===null||event.pointerId===pointer)release();
+}));
+window.addEventListener('blur',release);
+window.addEventListener('pagehide',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+
+function isTargetInteractable(scene,target){
+ if(!scene||scene!==sceneRef||!scene.player||!Array.isArray(scene.targets))return false;
+ if(!scene.targets.includes(target)||target.enabled===false)return false;
+ const range=Number(target.range);
+ if(!Number.isFinite(range)||range<=0)return false;
+ return Math.hypot(scene.player.x-target.x,scene.player.y-target.y)<range;
+}
+function findNearestTarget(scene){
+ if(!scene||scene!==sceneRef||!Array.isArray(scene.targets))return null;
+ let found=null,best=Infinity;
+ for(const target of scene.targets){
+  if(!isTargetInteractable(scene,target))continue;
+  const distance=Math.hypot(scene.player.x-target.x,scene.player.y-target.y);
+  if(distance<best){found=target;best=distance}
+ }
+ return found;
+}
+function setActTarget(target){
+ nearby=target;
+ const visible=!!target&&!transitioning&&!panel.classList.contains('open');
+ act.classList.toggle('visible',visible);
+ act.setAttribute('aria-hidden',visible?'false':'true');
+ act.disabled=!visible;
+}
+function clearPanelActions(){panelActions.replaceChildren()}
+function makeActionButton(label,action){
+ const button=document.createElement('button');
+ button.type='button';button.textContent=label;button.addEventListener('click',action);
+ panelActions.appendChild(button);
+ return button;
+}
+function openInfoPanel(target,scene){
+ if(!isTargetInteractable(scene,target)||findNearestTarget(scene)!==target)return false;
+ clearPanelActions();
+ panelType.textContent=target.kind;
+ panelTitle.textContent=target.title;
+ panelText.textContent=target.text;
+ panel.classList.add('open');
+ setActTarget(null);
+ release();
+ return true;
+}
+function startTravel(target,destinationId,scene){
+ if(transitioning||!isTargetInteractable(scene,target)||findNearestTarget(scene)!==target){
+  setActTarget(findNearestTarget(scene));
+  say('ゲートの位置を再確認できませんでした。近づいてもう一度試してください。');
+  return false;
+ }
+ const plan=buildTravelPlan(scene.mapId,destinationId);
+ if(!plan){
+  say('このゲートからは移動できません。');
+  return false;
+ }
+ transitioning=true;
+ setActTarget(null);
+ release();
+ panel.classList.remove('open');
+ clearPanelActions();
+ loadingTitle.textContent=MAPS[plan.toMapId].name+'へ移動中...';
+ loading.classList.add('show');
+ say('移動先を読み込んでいます');
+ window.setTimeout(()=>{
+  scene.scene.restart({mapId:plan.toMapId,spawnId:plan.spawnId});
+ },plan.loadingMs);
+ return true;
+}
+function openGatePanel(target,scene){
+ if(!isTargetInteractable(scene,target)||findNearestTarget(scene)!==target)return false;
+ const destinations=getAvailableDestinations(scene.mapId);
+ clearPanelActions();
+ panelType.textContent='MAP GATE';
+ panelTitle.textContent='移動先を選択';
+ panelText.textContent=destinations.length
+  ?'移動するマップを選んでください。移動後は到着地点から再開します。'
+  :'このゲートから移動できる先はありません。';
+ for(const destination of destinations){
+  makeActionButton(destination.name+'へ移動',()=>startTravel(target,destination.id,scene));
+ }
+ panel.classList.add('open');
+ setActTarget(null);
+ release();
+ return true;
+}
+function openTarget(target,scene){
+ if(!isTargetInteractable(scene,target)||findNearestTarget(scene)!==target)return false;
+ if(target.action==='gate')return openGatePanel(target,scene);
+ return openInfoPanel(target,scene);
+}
+act.addEventListener('click',()=>{
+ const scene=sceneRef,expected=nearby,current=findNearestTarget(scene);
+ if(!expected||current!==expected||!isTargetInteractable(scene,expected)){
+  setActTarget(current);
+  say(current?'対象が切り替わりました。もう一度ACTを押してください。':'対象から離れました。');
+  return;
+ }
+ if(!openTarget(expected,scene)){
+  setActTarget(findNearestTarget(scene));
+  say('対象を確認できませんでした。もう一度試してください。');
+ }
+});
+document.getElementById('closePanel').addEventListener('click',()=>{
+ panel.classList.remove('open');clearPanelActions();
+ setActTarget(findNearestTarget(sceneRef));
+});
+function addBlock(scene,x,y,width,height,color,edge=0x9bb6a8){
+ scene.add.rectangle(x,y,width,height,color).setStrokeStyle(2,edge).setDepth(3);
+ scene.obstacles.push({x:x-width/2,y:y-height/2,w:width,h:height});
+}
+function addTree(scene,x,y){
+ scene.add.ellipse(x+3,y+7,42,22,0x142b28,.55).setDepth(1);
+ scene.add.rectangle(x,y+15,9,18,0x79583c).setDepth(2);
+ scene.add.circle(x,y,24,0x376b50).setStrokeStyle(2,0x80a987).setDepth(4);
+ scene.add.circle(x-8,y-7,8,0x4d815f).setDepth(5);
+ scene.obstacles.push({x:x-15,y:y-15,w:30,h:30});
+}
+function addTarget(scene,x,y,width,height,title,kind,text,color,action='info'){
+ scene.add.rectangle(x,y,width,height,color).setStrokeStyle(2,0x9dc5b7).setDepth(4);
+ scene.targets.push({
+  id:'target-'+(scene.targets.length+1),x,y,range:84,enabled:true,
+  title,kind,text,action
+ });
+}
+function drawFloor(scene,mapId){
+ const world=scene.world,g=scene.add.graphics().setDepth(0);
+ g.fillStyle(mapId==='plaza'?0x243f43:0x273a48,1);
+ g.fillRect(0,0,world.width,world.height);
+ for(let y=0;y<world.height/32;y++){
+  for(let x=0;x<world.width/32;x++){
+   let color=mapId==='plaza'?(((x+y)%2)?0x2b4a4b:0x29484a):(((x+y)%2)?0x304957:0x2b4250);
+   if(mapId==='plaza'&&x>7&&x<33&&y>10&&y<20)color=(x+y)%2?0x56605a:0x5b655c;
+   if(mapId==='testRoom'&&x>5&&x<25&&y>4&&y<18)color=(x+y)%2?0x59646b:0x505d65;
+   g.fillStyle(color,1);g.fillRect(x*32,y*32,32,32);
+   g.lineStyle(1,0x36585a,.22);g.strokeRect(x*32,y*32,32,32);
+  }
+ }
+}
+function buildPlaza(scene){
+ drawFloor(scene,'plaza');
+ const g=scene.add.graphics().setDepth(1);
+ g.fillStyle(0x52625a,1);g.fillRect(96,96,1088,64);g.fillRect(96,800,1088,64);g.fillRect(96,160,64,640);g.fillRect(1120,160,64,640);
+ g.fillStyle(0x748078,1);
+ for(let x=160;x<1120;x+=64){g.fillRect(x,448,32,32);g.fillRect(x,480,32,32)}
+ for(let y=192;y<800;y+=64){g.fillRect(624,y,32,32);g.fillRect(656,y,32,32)}
+ [[220,220],[340,220],[940,220],[1060,220],[220,740],[340,740],[940,740],[1060,740],[480,300],[800,660]].forEach(([x,y])=>addTree(scene,x,y));
+ addBlock(scene,420,570,92,24,0x765c45,0xc5a47b);
+ addBlock(scene,860,570,92,24,0x765c45,0xc5a47b);
+ addTarget(scene,640,270,92,28,'広場の案内板','GUIDE','ここは仮の広場です。ゲートを使って、もう一つの試作マップへ移動できます。',0x3e6660);
+ addTarget(scene,420,570,92,24,'ベンチ','REST','ベンチの説明パネルです。座る動作は今回の試作範囲外です。',0x765c45);
+ addTarget(scene,860,570,92,24,'ベンチ','REST','ベンチの説明パネルです。座る動作は今回の試作範囲外です。',0x765c45);
+ addTarget(scene,640,760,104,36,'移動ゲート','GATE','ゲートから仮マップ2へ移動できます。',0x345a69,'gate');
+}
+function buildTestRoom(scene){
+ drawFloor(scene,'testRoom');
+ const g=scene.add.graphics().setDepth(1);
+ g.fillStyle(0x4c5a61,1);g.fillRect(64,64,832,48);g.fillRect(64,608,832,48);g.fillRect(64,112,48,496);g.fillRect(848,112,48,496);
+ g.fillStyle(0x738087,1);
+ for(let x=144;x<848;x+=64)for(let y=240;y<544;y+=64)g.fillRect(x,y,32,32);
+ addBlock(scene,280,390,92,28,0x665c4d,0xb7a58a);
+ addBlock(scene,680,390,92,28,0x665c4d,0xb7a58a);
+ addBlock(scene,480,500,150,34,0x435c6b,0x9ab4be);
+ addTarget(scene,480,210,104,34,'仮マップ2の案内','GUIDE','ここはマップ遷移を確認するための仮マップです。テーマ・寸法・正式配置は未決です。',0x496b78);
+ addTarget(scene,480,160,112,38,'広場へ戻るゲート','GATE','このゲートから広場へ戻れます。',0x345a69,'gate');
+}
+function blocked(scene,x,y){
+ const half=8,w=scene.world.width,h=scene.world.height;
+ if(x<16||y<16||x>w-16||y>h-16)return true;
+ return scene.obstacles.some(obstacle=>
+  x+half>obstacle.x&&x-half<obstacle.x+obstacle.w&&
+  y+half>obstacle.y&&y-half<obstacle.y+obstacle.h
+ );
+}
+function create(data){
+ const scene=this;
+ const requestedMap=data&&MAPS[data.mapId]?data.mapId:'plaza';
+ const map=MAPS[requestedMap];
+ const spawnId=data&&data.spawnId?data.spawnId:'start';
+ const spawn=getSpawnPoint(requestedMap,spawnId)||getSpawnPoint(requestedMap,'start');
+ sceneRef=scene;transitioning=false;nearby=null;
+ panel.classList.remove('open');clearPanelActions();loading.classList.remove('show');
+ scene.mapId=requestedMap;scene.world={width:map.width,height:map.height};
+ scene.targets=[];scene.obstacles=[];
+ buildPlazaOrRoom(scene,requestedMap);
+ const player=scene.add.rectangle(spawn.x,spawn.y,18,18,0x70d6c2).setStrokeStyle(2,0xeafff9).setDepth(7);
+ scene.player=player;scene.speed=190;
+ scene.cameras.main.setBounds(0,0,map.width,map.height);
+ scene.cameras.main.startFollow(player,true,.12,.12);
+ scene.scale.on('resize',()=>scene.cameras.main.setViewport(0,0,scene.scale.width,scene.scale.height));
+ mapName.textContent=map.name;
+ runtime.textContent='Phaser 4.2.1 / P2';
+ coord.textContent='位置 '+Math.round(player.x)+', '+Math.round(player.y);
+ say(map.name+'に到着しました。ゲートから往復できます。');
+ setActTarget(null);
+}
+function buildPlazaOrRoom(scene,mapId){
+ if(mapId==='plaza')buildPlaza(scene);
+ else buildTestRoom(scene);
+}
+function update(_time,delta){
+ const scene=this,player=scene.player;
+ if(scene!==sceneRef||!player)return;
+ if(transitioning||panel.classList.contains('open')){setActTarget(null);return}
+ let dx=0,dy=0,magnitude=input.m;
+ if(magnitude>dead){
+  const power=Math.min(1,(magnitude-dead)/(1-dead));
+  dx=input.x/magnitude*power;dy=input.y/magnitude*power;
+ }
+ const length=Math.hypot(dx,dy);
+ if(length>1){dx/=length;dy/=length}
+ const step=scene.speed*Math.min(delta,50)/1000;
+ if(!blocked(scene,player.x+dx*step,player.y))player.x+=dx*step;
+ if(!blocked(scene,player.x,player.y+dy*step))player.y+=dy*step;
+ const found=findNearestTarget(scene);
+ setActTarget(found);
+ coord.textContent='位置 '+Math.round(player.x)+', '+Math.round(player.y);
+}
+const config={
+ type:Phaser.WEBGL,parent:'game',backgroundColor:'#1d3438',pixelArt:true,roundPixels:true,antialias:false,
+ scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.NO_CENTER},
+ input:{activePointers:3},scene:{create,update}
+};
+new Phaser.Game(config);
+})();
+</script>
+</body>
+</html>
