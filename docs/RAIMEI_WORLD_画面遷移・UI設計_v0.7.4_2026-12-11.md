@@ -339,7 +339,7 @@ flowchart TD
 - ステータス入力時の自動拡大と回転後のカメラ追従問題は修正済み。Safari版・ホーム画面追加版で確認。
 - P3はFirebase/Auth/Firestore/RTDB未接続の仮データ試作。実オンライン同期・永続化が完成したわけではない。
 - 次工程P4：既存Light OSの現行Auth、Firestoreデータ、Rules、App Check、料金プラン、RTDBの有無を読み取り専用で監査する。監査前にWorldを本番Firebaseへ接続しない。
-- 詳細：`RAIMEI_WORLD_P4_既存LightOS監査メモ_v0.1_2026-12-11.md`。
+- 詳細：現行の `RAIMEI_WORLD_P4_既存LightOS監査メモ_v0.2_2026-12-11.md`。
 
 
 ## 16. P4前提監査の開始位置（2026-12-11 / v0.7.4）
