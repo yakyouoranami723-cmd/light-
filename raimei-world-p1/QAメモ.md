@@ -93,3 +93,11 @@ P1の基本機能が十分ならP2へ進み、ゲートから仮マップ2つを
 ### 実機QAの扱い
 - 自動検査はACTの判定ロジックをNode.js上で確認したもので、iPhone Safariの実際のタップ・移動・画面回転を検証したものではない。
 - iPhone実機QAの各項目は、端末で確認するまで未確認のまま維持する。
+
+
+## 2026-12-11 追記：文書更新コミットの最終検証
+
+- README・QAメモ更新後のmain HEAD：commit 4b9d37322136caad1202c500bb2069dea47afac8。
+- prototype checks run 48681179028：completed / success。
+- Pages build/deployment run 48681177522：completed / success。
+- READMEとQAメモはGitHub mainから読み戻して内容を確認。最新の個別iPhone実機QAは未実施であり、チェック項目は未チェックのまま。
