@@ -4,7 +4,7 @@
 - ゲーム実行対象：スマートフォン（基準端末：iPhone 16 / iOS 26.6 / Safari）
 - 制作環境：GitHub連携と必要に応じたHP Chromebook。ゲームのPC/Chromebook対応とは分けて扱う
 - 開発方針：無料優先、ブラウザ中心、Vanilla JavaScript、既存Firebase環境は本番接続前に監査
-- 状態：P0/P1/P2/P3の独立試作でPhaser 4.2.1を使用中。P0のiPhone基本起動・操作と、P2のiPhone Safari基本往復はユーザー確認済み。P1のACT再検証は実装・Node.js動作テスト・静的検査successだが、個別のiPhone QAは未記録。P2はコア往復完了、補助QA継続。P3はスマートフォンUI・オンライン一覧モック・プロフィールカード・ステータス編集を仮データで実装。Actions run 48692631812はソース構造・JavaScript構文・補助ロジックのNode.jsテストにsuccess、Pages run 48692629713はbuild・deploy各jobがsuccess。ブラウザ統合QA・iPhone実機QAは未実施。Firebase/Auth/DBはP0〜P3で未接続。Androidスマートフォンは未検証。PC/Chromebook上でのゲーム動作は非目標。
+- 状態：P0/P1/P2/P3の独立試作でPhaser 4.2.1を使用中。P0のiPhone基本起動・操作、P2のiPhone Safari基本往復はユーザー確認済み。P1のACT再検証は実装・Node.js動作テスト・静的検査successだが、個別のiPhone QAは未記録。P2はコア往復完了、補助QA継続。P3はスマートフォンUI・オンライン一覧モック・プロフィールカード・ステータス編集を仮データで実装し、iPhone 16 / iOS 26.6で基本機能の実機QA全項目合格（QAメモv0.5）。既存Actionsはソース構造・JavaScript構文・補助ロジックのNode.jsテストにsuccess。ブラウザE2E自動化は未導入。Firebase/Auth/DBはP0〜P3で未接続。Androidスマートフォンは未検証。PC/Chromebook上でのゲーム動作は非目標。
 
 ## 1. 結論
 
