@@ -454,6 +454,7 @@ P1のACTロジック強化・自動検査・Pages公開は完了。次はiPhone 
 - ユーザー報告により、P3 QAメモの全項目がiPhone実機で正常と確認された。未チェック項目は0件。
 - 対象：Safari公開ページ、PHONE開閉、オンライン一覧、サンプル/自分のプロフィール、ステータス編集と一覧/吹き出し反映、UI中の移動停止・解除、ACT、画面回転、Safariバックグラウンド復帰、広場↔仮マップ往復、ロード中二重遷移防止、ACT範囲判定、衝突・境界。
 - QAメモ更新commit：`6fb18c471b07185bbf669192008b8d8601483a46`。mainから読み戻したblob SHA：`22d33bd2ae33dcce982b2a94b70cff20def82291`。
+- QAメモ更新commit `f59d7ba26002df75d3f1185cb992d359a5688156` に対するP3専用Actions run `48706712077`：completed / success。これは既存の静的・Node.js検査であり、iPhone実機QAとは別の検査。
 - P3の実機QA完了は、Firebase本番接続・実ユーザー同期・永続化・Android・長時間/多端末試験の完了を意味しない。
 
 ### Light OS本体の特定
