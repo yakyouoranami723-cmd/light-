@@ -42,3 +42,10 @@ https://yakyouoranami723-cmd.github.io/light-/raimei-world-p2/
 - 最初の検査run 48684479947は「Firebase未接続」という案内文をコード実装と誤認したvalidatorの誤判定。条件を修正した後のrun 48684681800はsuccess。
 - この自動検査はiPhone Safariでの実操作を保証しない。P2の公開ページ反映も未確認。
 - P1実機QAが全項目合格したことを意味しない。P1は別のQAメモで状態を管理する。
+
+
+### リサイズ監視の後始末と最終コード検査
+- Sceneのshutdown時にresizeイベントリスナーを解除する処理を追加。
+- その処理を含むコード・validatorのGitHub Actions run 48684901488：success。
+- README/QA更新前の最終コード検査run 48685204984：success。往路・復路・spawn・不正経路拒否に加え、resizeリスナー解放をPASS。
+- Pagesの新規URLへの反映と、iPhoneでの実操作はまだ別途確認が必要。
